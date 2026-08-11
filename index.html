@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,6 +33,14 @@
 <meta name="twitter:image" content="https://shashi-nishmitha.vercel.app/assets/share.jpg">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💙</text></svg>">
+<noscript><style>
+  /* If scripts never run, skip the envelope rather than trap the page */
+  html.locked,body.locked{overflow:auto!important}
+  #envelope{display:none!important}
+  #site{opacity:1!important;transform:none!important}
+  .rise{opacity:1!important;transform:none!important}
+</style></noscript>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -59,21 +67,25 @@
 *,*::before,*::after{box-sizing:border-box}
 html{
   -webkit-text-size-adjust:100%; text-size-adjust:100%;
-  overscroll-behavior-y:none;          /* no pull-to-refresh / rubber band */
-  overflow-x:hidden; max-width:100%;
+  /* NOTE: no overflow-x here. `overflow-x:hidden` on html turns the root into a
+     scroll container on Android Chrome, which breaks position:fixed children and
+     makes scrolling stutter. Nothing on the page overflows sideways, so it is
+     not needed — `overflow-x:clip` on body is the belt-and-braces version. */
 }
 body{
   margin:0;
   font-family:"Cormorant Garamond",Georgia,serif;
   color:var(--ink);
   background:var(--sky-2);
-  overflow-x:hidden;
-  overscroll-behavior-y:none;
-  touch-action:manipulation;           /* removes iOS double-tap zoom delay */
+  overflow-x:clip;                     /* clips without creating a scroll container */
+  touch-action:manipulation;           /* removes the iOS double-tap zoom delay */
   -webkit-tap-highlight-color:transparent;
   -webkit-font-smoothing:antialiased;
 }
-body.locked{position:fixed;width:100%;height:100%;overflow:hidden}
+/* Lock scrolling while the envelope is up.
+   Using overflow (not position:fixed) — fixing the body on Android resets the
+   scroll offset and leaves the page unscrollable after it is released. */
+html.locked, body.locked{overflow:hidden}
 img{max-width:100%;display:block}
 
 /* ============================================================
@@ -85,6 +97,8 @@ img{max-width:100%;display:block}
   background:#c9dcf1;
   display:grid; place-items:center;
   overflow:hidden; cursor:pointer;
+  touch-action:none;                    /* swiping the envelope must not pan the page */
+  overscroll-behavior:none;
   -webkit-user-select:none; user-select:none;
 }
 #envelope.gone{display:none}
@@ -173,9 +187,13 @@ img{max-width:100%;display:block}
   transition:opacity 1.2s ease, transform 1.6s var(--ease);
 }
 #site.revealed{opacity:1;transform:none}
+/* Once the intro is over, drop the transform/transition entirely. While #site
+   carries a transform it is the containing block for .bg/.frame/.sparkles, which
+   turns those fixed layers into full-page layers that repaint on every scroll. */
+#site.settled{transform:none;transition:none;will-change:auto}
 
 .bg{
-  position:fixed; inset:0; z-index:-2;
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
   background:
     radial-gradient(115% 60% at 50% 0%,   rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 62%),
     radial-gradient(85% 45% at 92% 22%,   rgba(180,207,243,.55) 0%, rgba(180,207,243,0) 62%),
@@ -424,7 +442,7 @@ footer small{
 }
 
 /* ---------- Gold shimmer ---------- */
-.sparkles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.sparkles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sparkles i{
   position:absolute; width:3px; height:3px; border-radius:50%;
   background:radial-gradient(circle,#f3dfa8,rgba(243,223,168,0) 70%);
@@ -444,7 +462,7 @@ footer small{
 }
 </style>
 </head>
-<body class="locked">
+<body class="locked" id="pageBody">
 
 <!-- ================= ENVELOPE ================= -->
 <div id="envelope" role="button" tabindex="0" aria-label="Tap to open the invitation">
@@ -641,11 +659,18 @@ const CONFIG = {
   const skip  = document.getElementById('skipBtn');
   let opened = false, ignited = false;
 
+  function unlockScroll() {
+    document.documentElement.classList.remove('locked');
+    document.body.classList.remove('locked');
+  }
+
   function reveal() {
     site.classList.add('revealed');
-    document.body.classList.remove('locked');
+    unlockScroll();
     startCountdown();
     observeRise();
+    // drop the intro transform once it has finished animating
+    setTimeout(() => site.classList.add('settled'), 1800);
   }
 
   function ignite() {
@@ -783,7 +808,7 @@ function observeRise() {
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const host = document.getElementById('sparkles');
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 8; i++) {          // kept low — each one is a compositor layer
     const s = document.createElement('i');
     s.style.left = Math.random() * 100 + '%';
     s.style.bottom = '-6vh';
