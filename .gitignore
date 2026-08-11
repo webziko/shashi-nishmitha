@@ -1,0 +1,14 @@
+node_modules/
+.vercel
+.DS_Store
+Thumbs.db
+
+# local Claude Code state
+.claude/settings.local.json
+
+# working files (not needed by the site)
+Wedding_envelope_opening_animation_*.mp4
+WhatsApp Image *.jpeg
+
+# unused artwork kept locally, not part of the site
+assets/d507b3f6-*.png

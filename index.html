@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shashi &amp; Nishmitha — Wedding Invitation</title>
+<meta name="description" content="Together with our loved family, we invite you to celebrate our wedding — Sunday, 13 September 2026, Uppinangady.">
+<meta name="theme-color" content="#dfeafa">
+
+<!-- ===========================================================
+     WhatsApp / social link preview
+     IMPORTANT: these URLs must be ABSOLUTE — WhatsApp's crawler
+     does not run JavaScript and will not resolve relative paths.
+     If your Vercel domain is different, change all four below.
+     =========================================================== -->
+<link rel="canonical" href="https://shashi-nishmitha.vercel.app/">
+<meta property="og:url" content="https://shashi-nishmitha.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shashi &amp; Nishmitha">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Shashi &amp; Nishmitha — Wedding Invitation">
+<meta property="og:description" content="Together with our loved family, we invite you to celebrate our wedding. Sunday, 13 September 2026 · Uppinangady">
+<meta property="og:image" content="https://shashi-nishmitha.vercel.app/assets/share.jpg">
+<meta property="og:image:secure_url" content="https://shashi-nishmitha.vercel.app/assets/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shashi &amp; Nishmitha — Sunday, 13 September 2026, Uppinangady">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shashi &amp; Nishmitha — Wedding Invitation">
+<meta name="twitter:description" content="Sunday, 13 September 2026 · Uppinangady">
+<meta name="twitter:image" content="https://shashi-nishmitha.vercel.app/assets/share.jpg">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   MOBILE-FIRST WEDDING INVITATION
+   Palette + type taken from the printed card (royal blue / gold)
+   ============================================================ */
+:root{
+  --navy:#16296c;
+  --navy-deep:#0d1a48;
+  --blue:#3556b4;
+  --gold:#b0862a;
+  --gold-lt:#dcbb6d;
+  --sky-1:#f4f9ff;
+  --sky-2:#e3edfb;
+  --sky-3:#cfe0f6;
+  --ink:#22305e;
+  --maxw:480px;                 /* built as a phone-width invitation */
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  overscroll-behavior-y:none;          /* no pull-to-refresh / rubber band */
+  overflow-x:hidden; max-width:100%;
+}
+body{
+  margin:0;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  color:var(--ink);
+  background:var(--sky-2);
+  overflow-x:hidden;
+  overscroll-behavior-y:none;
+  touch-action:manipulation;           /* removes iOS double-tap zoom delay */
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+}
+body.locked{position:fixed;width:100%;height:100%;overflow:hidden}
+img{max-width:100%;display:block}
+
+/* ============================================================
+   1. ENVELOPE — tap to open → video → golden glow → page
+   ============================================================ */
+#envelope{
+  position:fixed; inset:0; z-index:100;
+  height:100vh; height:100svh; height:100dvh;
+  background:#c9dcf1;
+  display:grid; place-items:center;
+  overflow:hidden; cursor:pointer;
+  -webkit-user-select:none; user-select:none;
+}
+#envelope.gone{display:none}
+
+.env-backdrop{                          /* blurred fill behind the portrait video */
+  position:absolute; inset:-8%;
+  background:url("assets/envelope-poster.jpg") center/cover no-repeat;
+  filter:blur(38px) saturate(1.1) brightness(1.05);
+  transform:scale(1.15);
+}
+.env-stage{position:relative;height:100%;width:100%;display:grid;place-items:center}
+#envVideo{
+  position:relative;
+  height:100%; width:auto; max-height:100%; max-width:100vw;
+  object-fit:contain;
+  pointer-events:none;                  /* every tap reaches the open handler */
+  box-shadow:0 30px 90px rgba(13,26,72,.35);
+}
+
+/* Tap prompt */
+.tap{
+  position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);
+  transform:translateX(-50%);
+  text-align:center; color:#fff; z-index:3; pointer-events:none;
+  text-shadow:0 2px 18px rgba(13,26,72,.65);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.tap .ring{
+  width:76px;height:76px;margin:0 auto 16px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);
+  display:grid;place-items:center;background:rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  animation:pulse 2.4s var(--ease) infinite;
+}
+.tap .ring span{font-size:31px;line-height:1}
+.tap p{
+  margin:0;font-family:"Cinzel",serif;font-size:13px;
+  letter-spacing:.34em;text-transform:uppercase;padding-left:.34em;
+}
+.tap small{
+  display:block;margin-top:9px;font-size:13px;letter-spacing:.1em;opacity:.85;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.45)}
+  50%    {transform:scale(1.07);box-shadow:0 0 0 22px rgba(255,255,255,0)}
+}
+#envelope.opened .tap{opacity:0;transform:translateX(-50%) translateY(14px)}
+
+.skip{
+  position:absolute; top:calc(env(safe-area-inset-top,0px) + 14px); right:14px; z-index:4;
+  font-family:"Cinzel",serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:#fff;background:rgba(13,26,72,.34);border:1px solid rgba(255,255,255,.4);
+  padding:11px 17px;border-radius:100px;cursor:pointer;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+
+/* The golden light that grows out of the video and becomes the page */
+.glow{
+  position:absolute; left:50%; top:47%;
+  width:44vmax; height:44vmax; margin:-22vmax 0 0 -22vmax;
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,
+      rgba(255,253,244,1) 0%, rgba(255,243,204,.98) 30%,
+      rgba(255,224,150,.72) 55%, rgba(255,214,126,.28) 74%,
+      rgba(255,210,120,0) 100%);
+  filter:blur(4px); opacity:0; transform:scale(.05);
+  pointer-events:none; z-index:5; will-change:transform,opacity;
+}
+#envelope.igniting .glow{
+  opacity:1; transform:scale(7);
+  transition:transform 1.65s cubic-bezier(.55,0,.3,1), opacity .8s ease-out;
+}
+#envelope.igniting #envVideo,
+#envelope.igniting .env-backdrop{
+  transform:scale(1.12);
+  transition:transform 1.6s var(--ease);
+}
+#envelope.dissolve{opacity:0;transition:opacity 1s ease;pointer-events:none}
+
+/* ============================================================
+   2. PAGE SHELL
+   ============================================================ */
+#site{
+  position:relative;
+  opacity:0; transform:scale(1.05);
+  transition:opacity 1.2s ease, transform 1.6s var(--ease);
+}
+#site.revealed{opacity:1;transform:none}
+
+.bg{
+  position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(115% 60% at 50% 0%,   rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 62%),
+    radial-gradient(85% 45% at 92% 22%,   rgba(180,207,243,.55) 0%, rgba(180,207,243,0) 62%),
+    radial-gradient(80% 45% at 4% 78%,    rgba(176,203,241,.5)  0%, rgba(176,203,241,0) 62%),
+    linear-gradient(178deg, var(--sky-1) 0%, var(--sky-2) 48%, var(--sky-3) 100%);
+}
+.bg::after{                              /* barely-there paper grain */
+  content:"";position:absolute;inset:0;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+}
+
+/* Gold double frame, like the border printed on the card */
+.frame{
+  position:fixed; z-index:6; pointer-events:none;
+  top:calc(env(safe-area-inset-top,0px) + 9px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 9px);
+  left:9px; right:9px;
+  border:1px solid rgba(176,134,42,.42);
+  border-radius:5px;
+}
+.frame::before{
+  content:"";position:absolute;inset:5px;
+  border:1px solid rgba(176,134,42,.2);border-radius:2px;
+}
+
+.wrap{
+  max-width:var(--maxw); margin:0 auto;
+  padding:0 clamp(26px,7vw,36px);
+  position:relative;
+}
+
+/* Scroll reveal */
+.rise{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1s var(--ease)}
+.rise.in{opacity:1;transform:none}
+
+/* ---------- Ornamental divider (pure SVG, no image crops) ---------- */
+.divider{
+  display:block; width:min(260px,80%); height:auto;
+  margin:clamp(18px,4vh,28px) auto; color:var(--gold);
+}
+.divider .ln{stroke:currentColor;stroke-width:1;opacity:.65}
+.divider .fl{fill:currentColor}
+.divider .fl.dim{opacity:.55}
+
+/* ============================================================
+   3. HERO
+   ============================================================ */
+.hero{
+  min-height:100vh; min-height:100svh; min-height:100dvh;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center;
+  padding-top:calc(env(safe-area-inset-top,0px) + 8vh);
+  padding-bottom:7vh;
+}
+.join{
+  font-family:"Great Vibes",cursive;
+  font-size:clamp(52px,15vw,80px);
+  line-height:1.05; color:var(--navy); margin:0 0 10px;
+}
+.eyebrow{
+  font-family:"Cinzel",serif;
+  font-size:clamp(10px,2.7vw,12px);
+  letter-spacing:.28em; text-transform:uppercase;
+  color:var(--navy); opacity:.8; margin:0; padding-left:.28em; line-height:1.9;
+}
+.script-sm{
+  font-family:"Great Vibes",cursive;
+  font-size:clamp(27px,7.4vw,38px);
+  color:var(--blue); margin:14px 0 0;
+}
+.names{
+  font-family:"Great Vibes",cursive; color:var(--navy-deep);
+  font-size:clamp(46px,14.5vw,74px); line-height:1.16;
+  margin:10px 0 2px;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+.amp{
+  display:block; margin:-2px 0;
+  font-family:"Great Vibes",cursive;
+  font-size:clamp(31px,9vw,46px); color:var(--gold);
+}
+.hero .date{
+  font-size:clamp(19px,5.2vw,25px); font-weight:500;
+  letter-spacing:.04em; color:var(--navy); margin:0;
+}
+.hero .date sup{font-size:.55em;top:-.55em;position:relative}
+.hero .place{
+  font-family:"Cinzel",serif;
+  font-size:clamp(10px,2.6vw,11.5px); letter-spacing:.26em; text-transform:uppercase;
+  color:var(--blue); opacity:.85; margin:11px 0 0; padding-left:.26em;
+}
+.scroll-cue{
+  margin-top:clamp(30px,6vh,50px);
+  font-family:"Cinzel",serif; font-size:9.5px; letter-spacing:.28em;
+  text-transform:uppercase; color:var(--blue); opacity:.55;
+  animation:bob 2.6s ease-in-out infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* ============================================================
+   4. SECTIONS
+   ============================================================ */
+section{padding:clamp(48px,9vh,74px) 0}
+.sec-title{
+  font-family:"Cinzel",serif;
+  font-size:clamp(11px,2.9vw,13px); letter-spacing:.32em; text-transform:uppercase;
+  color:var(--navy); text-align:center; margin:0 0 4px; padding-left:.32em;
+}
+.sec-sub{
+  font-family:"Great Vibes",cursive; color:var(--gold);
+  font-size:clamp(30px,8.4vw,44px); text-align:center; margin:0;
+}
+
+.verse{
+  text-align:center; margin:0 auto; max-width:30ch;
+  font-size:clamp(18px,4.7vw,22px); line-height:1.9;
+  font-weight:300; font-style:italic; color:var(--ink);
+}
+.verse strong{font-style:normal;font-weight:600;color:var(--navy)}
+
+/* ---------- Countdown ---------- */
+.count{
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:clamp(7px,2.2vw,11px); margin:26px auto 0;
+}
+.unit{
+  position:relative; overflow:hidden; text-align:center;
+  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.62));
+  border:1px solid rgba(22,41,108,.15);
+  border-radius:13px;
+  padding:clamp(14px,3.6vw,18px) 2px clamp(11px,2.8vw,14px);
+  box-shadow:0 12px 28px -18px rgba(13,26,72,.6), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.unit::before{
+  content:"";position:absolute;inset:4px;border-radius:9px;
+  border:1px solid rgba(176,134,42,.26);pointer-events:none;
+}
+.unit b{
+  display:block; font-weight:600; line-height:1;
+  font-size:clamp(26px,8vw,38px); color:var(--navy-deep);
+  font-variant-numeric:tabular-nums;
+}
+.unit span{
+  display:block; margin-top:8px;
+  font-family:"Cinzel",serif; font-size:clamp(8px,2.1vw,9.5px);
+  letter-spacing:.16em; text-transform:uppercase;
+  color:var(--blue); opacity:.85; padding-left:.16em;
+}
+.count-note{
+  text-align:center; margin:20px 0 0;
+  font-size:clamp(16px,4.2vw,19px); font-style:italic; font-weight:300; color:var(--blue);
+}
+
+/* ---------- Event cards ---------- */
+.events{display:grid;gap:clamp(18px,4.5vw,24px);margin-top:28px}
+.card{
+  position:relative; overflow:hidden; text-align:center;
+  background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.7));
+  border:1px solid rgba(22,41,108,.14);
+  border-radius:18px;
+  padding:clamp(26px,6.5vw,32px) clamp(20px,5.5vw,26px) clamp(24px,6vw,30px);
+  box-shadow:0 22px 46px -30px rgba(13,26,72,.6), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.card::before{
+  content:"";position:absolute;inset:7px;border-radius:12px;
+  border:1px solid rgba(176,134,42,.28);pointer-events:none;
+}
+.badge{
+  display:inline-block; border-radius:4px;
+  background:linear-gradient(180deg,var(--blue),var(--navy)); color:#fff;
+  font-family:"Cinzel",serif; font-size:clamp(10px,2.7vw,11.5px);
+  letter-spacing:.26em; text-transform:uppercase;
+  padding:9px 22px 8px; padding-left:calc(22px + .26em);
+  box-shadow:0 8px 18px -12px rgba(13,26,72,.9);
+}
+.row{
+  display:flex; align-items:flex-start; justify-content:center;
+  gap:12px; margin:17px 0 0; text-align:left;
+}
+.row svg{flex:none;width:19px;height:19px;margin-top:4px;fill:var(--navy);opacity:.85}
+.row div{font-size:clamp(17px,4.4vw,19px);line-height:1.45}
+.row div b{display:block;font-weight:600;color:var(--navy-deep)}
+.row div small{
+  display:block; margin-bottom:3px; padding-left:.2em;
+  font-family:"Cinzel",serif; font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--blue); opacity:.72;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  -webkit-appearance:none; appearance:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:48px; padding:13px 24px; border-radius:100px;
+  border:1px solid transparent; text-decoration:none; cursor:pointer;
+  font-family:"Cinzel",serif; font-size:clamp(11px,2.9vw,12px);
+  letter-spacing:.18em; text-transform:uppercase; padding-left:calc(24px + .18em);
+  transition:transform .2s var(--ease), box-shadow .25s ease, background .25s ease;
+}
+.btn svg{width:16px;height:16px;fill:currentColor;flex:none}
+.btn:active{transform:translateY(1px)}
+.btn-primary{
+  background:linear-gradient(180deg,var(--blue),var(--navy)); color:#fff;
+  box-shadow:0 16px 28px -18px rgba(13,26,72,.95);
+}
+.btn-ghost{background:rgba(255,255,255,.75);color:var(--navy);border-color:rgba(22,41,108,.26)}
+.btn-wa{
+  background:linear-gradient(180deg,#2fc45f,#1da84c); color:#fff;
+  box-shadow:0 16px 30px -16px rgba(29,168,76,.85);
+}
+.card .btn{margin-top:22px;width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.actions .btn{flex:1 1 100%}
+@media (min-width:400px){.actions .btn{flex:1 1 auto}}
+
+/* ---------- Share ---------- */
+.share{text-align:center}
+.share .lead{
+  max-width:28ch; margin:14px auto 0;
+  font-size:clamp(17px,4.3vw,19px); font-weight:300; font-style:italic; opacity:.9;
+}
+.toast{
+  position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 28px);
+  transform:translate(-50%,20px);
+  background:var(--navy-deep); color:#fff; z-index:60;
+  font-family:"Cinzel",serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+  padding:13px 22px; border-radius:100px;
+  opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Footer ---------- */
+footer{
+  text-align:center;
+  padding-top:clamp(34px,6vh,56px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + clamp(48px,8vh,72px));
+}
+footer .heart{display:block;margin-bottom:12px;font-size:19px;color:var(--gold)}
+footer .names-sm{
+  font-family:"Great Vibes",cursive; font-size:clamp(33px,9vw,46px);
+  color:var(--navy); margin:0 0 10px;
+}
+footer small{
+  display:block; font-family:"Cinzel",serif; font-size:10px;
+  letter-spacing:.26em; text-transform:uppercase; color:var(--blue); opacity:.7;
+  padding-left:.26em;
+}
+
+/* ---------- Gold shimmer ---------- */
+.sparkles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.sparkles i{
+  position:absolute; width:3px; height:3px; border-radius:50%;
+  background:radial-gradient(circle,#f3dfa8,rgba(243,223,168,0) 70%);
+  animation:drift linear infinite;
+}
+@keyframes drift{
+  0%  {transform:translate3d(0,10vh,0) scale(.6);opacity:0}
+  15% {opacity:.9}
+  85% {opacity:.9}
+  100%{transform:translate3d(22px,-104vh,0) scale(1.25);opacity:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important}
+  .sparkles{display:none}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ================= ENVELOPE ================= -->
+<div id="envelope" role="button" tabindex="0" aria-label="Tap to open the invitation">
+  <div class="env-backdrop" aria-hidden="true"></div>
+  <div class="env-stage">
+    <video id="envVideo" playsinline webkit-playsinline preload="auto"
+           poster="assets/envelope-poster.jpg">
+      <source src="assets/envelope.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="tap" id="tapHint">
+    <div class="ring"><span>💌</span></div>
+    <p>Tap to Open</p>
+    <small>Shashi &amp; Nishmitha</small>
+  </div>
+  <button class="skip" id="skipBtn" type="button" hidden>Skip</button>
+</div>
+
+<!-- ================= INVITATION ================= -->
+<main id="site">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"></div>
+
+  <!-- ---------- HERO ---------- -->
+  <header class="hero wrap">
+    <h1 class="join rise">Join Us</h1>
+    <p class="eyebrow rise">Together with our loved family</p>
+    <p class="script-sm rise">Celebrating our wedding</p>
+
+    <div class="names rise">
+      Shashi
+      <span class="amp">&amp;</span>
+      Nishmitha
+    </div>
+
+    <svg class="divider rise" viewBox="0 0 260 22" fill="none" aria-hidden="true">
+      <path class="ln" d="M4 11h86M170 11h86"/>
+      <circle class="fl" cx="96" cy="11" r="2"/>
+      <circle class="fl" cx="164" cy="11" r="2"/>
+      <path class="fl" d="M130 2.5 136.5 11 130 19.5 123.5 11z"/>
+      <path class="fl dim" d="M112 11c4-4 8-4 11 0-3 4-7 4-11 0zM148 11c-4-4-8-4-11 0 3 4 7 4 11 0z"/>
+    </svg>
+
+    <p class="date rise">Sunday, 13<sup>th</sup> September 2026</p>
+    <p class="place rise">Uppinangady</p>
+    <div class="scroll-cue rise">Scroll</div>
+  </header>
+
+  <!-- ---------- COUNTDOWN ---------- -->
+  <section class="wrap">
+    <p class="sec-title rise">Counting down to</p>
+    <p class="sec-sub rise">our big day</p>
+    <div class="count rise">
+      <div class="unit"><b id="cd-d">--</b><span>Days</span></div>
+      <div class="unit"><b id="cd-h">--</b><span>Hrs</span></div>
+      <div class="unit"><b id="cd-m">--</b><span>Min</span></div>
+      <div class="unit"><b id="cd-s">--</b><span>Sec</span></div>
+    </div>
+    <p class="count-note rise" id="cdNote">until we say “I do”</p>
+  </section>
+
+  <!-- ---------- VERSE ---------- -->
+  <section class="wrap">
+    <p class="verse rise">
+      Two hearts, two souls, one journey. With the blessings of our families,
+      we invite you to share in the joy of our new beginning as
+      <strong>Shashi</strong> and <strong>Nishmitha</strong>.
+    </p>
+    <svg class="divider rise" viewBox="0 0 260 22" fill="none" aria-hidden="true">
+      <path class="ln" d="M4 11h86M170 11h86"/>
+      <circle class="fl" cx="96" cy="11" r="2"/>
+      <circle class="fl" cx="164" cy="11" r="2"/>
+      <path class="fl" d="M130 2.5 136.5 11 130 19.5 123.5 11z"/>
+      <path class="fl dim" d="M112 11c4-4 8-4 11 0-3 4-7 4-11 0zM148 11c-4-4-8-4-11 0 3 4 7 4 11 0z"/>
+    </svg>
+  </section>
+
+  <!-- ---------- EVENTS ---------- -->
+  <section class="wrap">
+    <p class="sec-title rise">When &amp; Where</p>
+    <p class="sec-sub rise">the celebrations</p>
+
+    <div class="events">
+      <article class="card rise">
+        <span class="badge">Wedding</span>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v9H5v-9h14z"/></svg>
+          <div><small>Date</small><b>Sunday, 13 September 2026</b></div>
+        </div>
+        <div class="row" id="weddingTimeRow" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6V6h-2v7.4l5.2 3.1 1-1.7-4.2-2.2z"/></svg>
+          <div><small>Time</small><b id="weddingTime"></b></div>
+        </div>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          <div><small>Venue</small><b>Shree Guru Sudheendra Kala Mandhira</b>Uppinangady</div>
+        </div>
+        <a class="btn btn-primary" id="mapWedding" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          View Location
+        </a>
+      </article>
+
+      <article class="card rise">
+        <span class="badge">Reception</span>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v9H5v-9h14z"/></svg>
+          <div><small>Date</small><b>Tuesday, 15 September 2026</b></div>
+        </div>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6V6h-2v7.4l5.2 3.1 1-1.7-4.2-2.2z"/></svg>
+          <div><small>Time</small><b>8:30 PM</b></div>
+        </div>
+        <div class="row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          <div><small>Venue</small><b>Dwaraka House</b>Kuntini, Mata</div>
+        </div>
+        <a class="btn btn-primary" id="mapReception" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+          View Location
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ---------- SHARE ---------- -->
+  <section class="wrap share">
+    <p class="sec-title rise">Spread the joy</p>
+    <p class="sec-sub rise">share the invitation</p>
+    <p class="lead rise">Send this to the family and friends who should be with us.</p>
+    <div class="actions rise">
+      <a class="btn btn-wa" id="waShare" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.3 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.3-5-4.5-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.3.3c-.1.1-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.8 1.2 2.1 1.3.2.1.4.1.5-.1l.8-.9c.2-.2.3-.2.6-.1l2 .9c.3.1.4.2.5.3.1.2.1.7-.1 1.4z"/></svg>
+        Share on WhatsApp
+      </a>
+      <button class="btn btn-ghost" id="copyLink" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>
+        Copy Link
+      </button>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <svg class="divider" viewBox="0 0 260 22" fill="none" aria-hidden="true">
+      <path class="ln" d="M4 11h86M170 11h86"/>
+      <circle class="fl" cx="96" cy="11" r="2"/>
+      <circle class="fl" cx="164" cy="11" r="2"/>
+      <path class="fl" d="M130 2.5 136.5 11 130 19.5 123.5 11z"/>
+      <path class="fl dim" d="M112 11c4-4 8-4 11 0-3 4-7 4-11 0zM148 11c-4-4-8-4-11 0 3 4 7 4 11 0z"/>
+    </svg>
+    <span class="heart">&#10084;</span>
+    <p class="names-sm">Shashi &amp; Nishmitha</p>
+    <small>13 &middot; 09 &middot; 2026</small>
+  </footer>
+</main>
+
+<div class="toast" id="toast">Link copied</div>
+
+<script>
+/* ============================================================
+   CONFIG — the only part you need to edit
+   ============================================================ */
+const CONFIG = {
+  // Countdown target (IST). Update the time once the muhurtham is fixed.
+  countdownTo : '2026-09-13T09:00:00+05:30',
+
+  // Wedding time — leave '' to keep the Time row hidden on the Wedding card
+  weddingTime : '',
+
+  // Google Maps links
+  // TODO: still a name search — paste the link behind the Wedding QR code
+  mapWedding  : 'https://www.google.com/maps/search/?api=1&query=' +
+                encodeURIComponent('Shree Guru Sudheendra Kala Mandira, Uppinangady, Karnataka'),
+  mapReception: 'https://goo.gl/maps/SqwzTMR3JDb4Fzyn6?g_st=aw',
+
+  // Public URL used in the shared WhatsApp message.
+  // Must match the og: tags in <head>. Leave '' to use the current address.
+  siteUrl     : 'https://shashi-nishmitha.vercel.app/',
+
+  // Seconds into the video when the golden light starts taking over
+  // (video is 8s — the light blooms at ~6.8s and has swallowed the screen by ~8.4s)
+  glowStart   : 6.8
+};
+
+/* ============================================================
+   ENVELOPE SEQUENCE
+   ============================================================ */
+(function () {
+  const env   = document.getElementById('envelope');
+  const video = document.getElementById('envVideo');
+  const site  = document.getElementById('site');
+  const skip  = document.getElementById('skipBtn');
+  let opened = false, ignited = false;
+
+  function reveal() {
+    site.classList.add('revealed');
+    document.body.classList.remove('locked');
+    startCountdown();
+    observeRise();
+  }
+
+  function ignite() {
+    if (ignited) return;
+    ignited = true;
+    env.classList.add('igniting');
+    skip.hidden = true;
+
+    setTimeout(reveal, 850);                               // page blooms out of the light
+    setTimeout(() => env.classList.add('dissolve'), 1550); // light melts away
+    setTimeout(() => { env.classList.add('gone'); video.pause(); }, 2600);
+  }
+
+  function open() {
+    if (opened) return;
+    opened = true;
+    env.classList.add('opened');
+    skip.hidden = false;
+
+    video.muted = false;
+    const p = video.play();
+    if (p && p.catch) {
+      p.catch(() => {                  // sound blocked → replay silently
+        video.muted = true;
+        video.play().catch(ignite);    // video blocked entirely → go straight in
+      });
+    }
+    video.addEventListener('ended', ignite);               // safety net
+    setTimeout(ignite, (CONFIG.glowStart + 3.5) * 1000);   // safety net
+  }
+
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime >= CONFIG.glowStart) ignite();
+  });
+
+  env.addEventListener('click', open);
+  env.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+  skip.addEventListener('click', e => { e.stopPropagation(); ignite(); });
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    env.classList.add('gone');
+    reveal();
+  }
+})();
+
+/* ============================================================
+   COUNTDOWN
+   ============================================================ */
+let cdTimer = null;
+function startCountdown() {
+  if (cdTimer) return;
+  const target = new Date(CONFIG.countdownTo).getTime();
+  const el = {
+    d: document.getElementById('cd-d'), h: document.getElementById('cd-h'),
+    m: document.getElementById('cd-m'), s: document.getElementById('cd-s'),
+    note: document.getElementById('cdNote')
+  };
+  const pad = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      el.d.textContent = el.h.textContent = el.m.textContent = el.s.textContent = '00';
+      el.note.textContent = 'Today is the day ❤';
+      clearInterval(cdTimer);
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    el.d.textContent = pad(Math.floor(s / 86400));
+    el.h.textContent = pad(Math.floor(s / 3600) % 24);
+    el.m.textContent = pad(Math.floor(s / 60) % 60);
+    el.s.textContent = pad(s % 60);
+  }
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+/* ============================================================
+   SCROLL REVEALS
+   ============================================================ */
+function observeRise() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const sibs = [...en.target.parentElement.querySelectorAll('.rise')];
+      en.target.style.transitionDelay = Math.min(sibs.indexOf(en.target), 6) * 90 + 'ms';
+      en.target.classList.add('in');
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.rise').forEach(i => io.observe(i));
+}
+
+/* ============================================================
+   MAPS · WHATSAPP · COPY LINK
+   ============================================================ */
+(function () {
+  document.getElementById('mapWedding').href   = CONFIG.mapWedding;
+  document.getElementById('mapReception').href = CONFIG.mapReception;
+
+  if (CONFIG.weddingTime) {
+    document.getElementById('weddingTime').textContent = CONFIG.weddingTime;
+    document.getElementById('weddingTimeRow').hidden = false;
+  }
+
+  const url = CONFIG.siteUrl || location.href.split('#')[0];
+  // The link goes on its own last line so WhatsApp renders the rich preview card.
+  const msg =
+    '*Shashi  &  Nishmitha* 💙\n' +
+    '_Together with our loved family_\n\n' +
+    'We invite you to celebrate our wedding.\n\n' +
+    '🗓  Sunday, 13 September 2026\n' +
+    '📍  Shree Guru Sudheendra Kala Mandhira, Uppinangady\n\n' +
+    'Open your invitation 👇\n' + url;
+
+  document.getElementById('waShare').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+
+  const toast = document.getElementById('toast');
+  const pop = text => {
+    toast.textContent = text;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1900);
+  };
+  document.getElementById('copyLink').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); pop('Link copied'); }
+    catch { pop('Copy failed'); }
+  });
+})();
+
+/* ============================================================
+   GOLD SHIMMER
+   ============================================================ */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const host = document.getElementById('sparkles');
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.bottom = '-6vh';
+    s.style.animationDuration = (16 + Math.random() * 14) + 's';
+    s.style.animationDelay = (-Math.random() * 26) + 's';
+    const sc = (0.7 + Math.random() * 1.4).toFixed(2);
+    s.style.width = s.style.height = (3 * sc).toFixed(1) + 'px';
+    host.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
